@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Central Zuma",
-  "short_name": "Central",
-  "description": "Central Zuma · panel del dueño del proyecto: altas, bajas y suspensión de súpers.",
+  "name": "Control · Mendoza Pay",
+  "short_name": "Control",
+  "description": "Control de salida: escaneá el QR de una venta confirmada y verificá el detalle sin modificar nada.",
   "lang": "es-AR",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -12,12 +12,12 @@
   "orientation": "any",
   "background_color": "#F4F6FA",
   "theme_color": "#2563EB",
-  "categories": ["business", "productivity"],
+  "categories": ["business", "security", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
-  ],
-  "prefer_related_applications": false
+  ]
 }

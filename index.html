@@ -1,432 +1,91 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es-AR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2563EB">
+<meta name="description" content="Control de salida: escaneá el QR de una venta confirmada y verificá el detalle sin confirmar nada.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Central">
-<meta name="application-name" content="Central">
-<meta name="description" content="Central Zuma · panel del dueño: altas, bajas y suspensión de súpers.">
+<meta name="apple-mobile-web-app-title" content="Control">
+<meta name="application-name" content="Control">
 <meta name="robots" content="noindex, nofollow">
-<title>Central Zuma</title>
+<title>Control · Mendoza Pay</title>
 <link rel="manifest" href="manifest.json">
-<script src="pwa.js" defer data-app="Central"></script>
+<script src="pwa.js" defer data-app="Control" data-camera="true"></script>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="central.css?v=18">
+<link rel="stylesheet" href="control.css">
 </head>
 <body>
-
-<!-- ============================================================
-     APP
-     ============================================================ -->
-<div class="app" id="appView">
-  <aside class="central-side">
-    <div class="central-side__brand">
-      <div class="central-side__logo"><i class="fa-solid fa-shield-halved"></i></div>
+<div class="ctrl-app">
+  <header class="ctrl-head">
+    <div class="ctrl-brand">
+      <div class="ctrl-logo"><i class="fa-solid fa-shield-halved"></i></div>
       <div>
-        <div class="central-side__name">Central Zuma</div>
-        <div class="central-side__sub">Panel del dueño</div>
+        <h1>Control de salida</h1>
+        <p id="ctrlSuper">Cargando súper…</p>
       </div>
     </div>
-
-    <div class="central-side__owner">
-      <div class="central-side__avatar">L</div>
-      <div>
-        <div class="central-side__owner-name" id="ownerName">Luciano</div>
-        <div class="central-side__owner-sub">Dueño del proyecto</div>
-      </div>
-    </div>
-
-    <nav class="central-side__nav">
-      <div class="central-side__label">Panel</div>
-      <button class="central-side__item is-active" type="button" onclick="document.getElementById('supersGrid').scrollIntoView({behavior:'smooth'})">
-        <i class="fa-solid fa-building"></i><span>Súpers</span>
-      </button>
-      <button class="central-side__item" type="button" onclick="Central.openNew()">
-        <i class="fa-solid fa-circle-plus"></i><span>Nuevo súper</span>
-      </button>
-      <button class="central-side__item" type="button" onclick="document.getElementById('stats').scrollIntoView({behavior:'smooth'})">
-        <i class="fa-solid fa-chart-pie"></i><span>Resumen</span>
-      </button>
-      <button class="central-side__item" type="button" id="clientsBtn">
-        <i class="fa-solid fa-users"></i><span>Clientes</span>
-      </button>
-      <button class="central-side__item" type="button" onclick="document.getElementById('guide').scrollIntoView({behavior:'smooth'})">
-        <i class="fa-solid fa-list-check"></i><span>Guía rápida</span>
-      </button>
-      <div class="central-side__label">Datos</div>
-      <button class="central-side__item" type="button" id="backupBtn">
-        <i class="fa-solid fa-download"></i><span>Backup</span>
-      </button>
-      <button class="central-side__item" type="button" id="refreshBtn">
-        <i class="fa-solid fa-rotate"></i><span>Actualizar</span>
-      </button>
-    </nav>
-
-    <div class="central-side__foot">
-      <div class="central-side__secure"><i class="fa-solid fa-lock"></i> URL privada · sin login</div>
-      <div class="central-side__version">Mendoza Pay · Zuma</div>
-    </div>
-  </aside>
-
-  <div class="app-main">
-  <header class="topbar">
-    <div class="brand">
-      <div class="topbar__title">
-        <h1>Súpers</h1>
-        <span>Administrá cada local y su recordatorio de pago</span>
-      </div>
-    </div>
-    <div class="topbar__actions">
-      <button class="icon-btn" id="clientsBtnTop" type="button" title="Clientes registrados" aria-label="Clientes registrados">
-        <i class="fa-solid fa-users"></i>
-      </button>
-      <button class="icon-btn" id="backupBtnTop" type="button" title="Descargar backup" aria-label="Descargar backup">
-        <i class="fa-solid fa-download"></i>
-      </button>
-      <button class="icon-btn" id="refreshBtnTop" type="button" title="Actualizar" aria-label="Actualizar">
-        <i class="fa-solid fa-rotate"></i>
-      </button>
-      <button class="btn btn--primary btn--sm" type="button" onclick="Central.openNew()">
-        <i class="fa-solid fa-plus"></i> Nuevo
-      </button>
+    <div class="ctrl-status">
+      <span class="ctrl-chip" id="ctrlNet"><span class="dot"></span> Conectando</span>
     </div>
   </header>
 
-  <main class="main">
-    <section class="hero">
-      <div class="hero__text">
-        <span class="hero__tag"><i class="fa-solid fa-building"></i> Súpers</span>
-        <h2>Tus súpers, en un solo lugar</h2>
-        <p>Cada súper tiene su propia base de datos Supabase. Desde acá los das de alta, los suspendés o los retirás.</p>
+  <main class="ctrl-main">
+    <section class="scan-card" id="scanCard">
+      <div class="scan-card__head">
+        <div>
+          <span class="kicker">Verificación</span>
+          <h2>Escaneá el QR del cliente</h2>
+          <p>El cliente ya pagó y la cajera confirmó. Acá sólo se verifica la salida.</p>
+        </div>
+        <div class="scan-card__icon"><i class="fa-solid fa-qrcode"></i></div>
       </div>
-      <button class="btn btn--primary btn--lg" id="addSuperBtn" type="button">
-        <i class="fa-solid fa-plus"></i> Nuevo súper
-      </button>
+
+      <div class="camera" id="cameraBox">
+        <div id="reader"></div>
+        <div class="camera__overlay">
+          <div class="camera__box"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="camera__hint" id="cameraHint"><i class="fa-solid fa-video"></i> La cámara se activa al tocar Escanear</div>
+      </div>
+
+      <div class="scan-actions">
+        <button class="btn btn--primary" id="scanBtn" type="button"><i class="fa-solid fa-qrcode"></i> Escanear QR</button>
+        <button class="btn btn--ghost" id="manualBtn" type="button"><i class="fa-solid fa-keyboard"></i> Ingresar ID</button>
+      </div>
+
+      <div class="manual" id="manualRow" hidden>
+        <input id="saleInput" type="text" maxlength="24" placeholder="Ej: Z-1805C228DA" autocomplete="off" autocapitalize="characters">
+        <button class="btn" id="lookupBtn" type="button"><i class="fa-solid fa-magnifying-glass"></i> Verificar</button>
+      </div>
+
+      <div class="notice" id="ctrlNotice"><i class="fa-solid fa-circle-info"></i><span>El control no confirma ni modifica la venta. Sólo muestra el detalle.</span></div>
     </section>
 
-    <div class="private-note">
-      <i class="fa-solid fa-lock"></i>
-      <span>Panel privado sin inicio de sesión: acá también se ven las claves del Dashboard. No compartas esta dirección.</span>
-    </div>
+    <section id="result" class="result" hidden></section>
 
-    <section class="guide" id="guide">
-      <div class="guide__item">
-        <span class="guide__n">1</span>
-        <div><b>Creá el súper</b><p>Cargá nombre, ID, dueño y la URL de su Supabase.</p></div>
-      </div>
-      <div class="guide__item">
-        <span class="guide__n">2</span>
-        <div><b>Instalá su base</b><p>Copiá el SQL y pegalo en Supabase → SQL Editor.</p></div>
-      </div>
-      <div class="guide__item">
-        <span class="guide__n">3</span>
-        <div><b>Abrí el Dashboard</b><p>Entrá con el usuario y la clave que definiste.</p></div>
-      </div>
+    <section class="empty-state" id="emptyState">
+      <div class="empty-state__icon"><i class="fa-solid fa-qrcode"></i></div>
+      <h2>Esperando un QR</h2>
+      <p>Escaneá el código del cliente o ingresá el ID de la venta para ver la compra completa.</p>
     </section>
-
-    <section class="stats" id="stats">
-      <div class="stat">
-        <div class="stat__ico"><i class="fa-solid fa-building"></i></div>
-        <div><span>Total</span><b id="statTotal">—</b></div>
-      </div>
-      <div class="stat">
-        <div class="stat__ico stat__ico--ok"><i class="fa-solid fa-circle-check"></i></div>
-        <div><span>Activos</span><b id="statActivos">—</b></div>
-      </div>
-      <div class="stat">
-        <div class="stat__ico stat__ico--warn"><i class="fa-solid fa-circle-pause"></i></div>
-        <div><span>Suspendidos</span><b id="statSuspendidos">—</b></div>
-      </div>
-      <div class="stat">
-        <div class="stat__ico stat__ico--blue"><i class="fa-solid fa-database"></i></div>
-        <div><span>Con Supabase</span><b id="statBases">—</b></div>
-      </div>
-    </section>
-
-    <section class="list-head">
-      <div>
-        <h3>Súpers dados de alta</h3>
-        <p id="listSub">—</p>
-      </div>
-      <div class="search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="search" id="searchInput" placeholder="Buscar por nombre, ID o ciudad…" autocomplete="off">
-      </div>
-    </section>
-
-    <section class="filters" id="filters">
-      <button class="filter is-on" type="button" data-filter="todos">Todos</button>
-      <button class="filter" type="button" data-filter="activo">Activos</button>
-      <button class="filter" type="button" data-filter="suspendido">Suspendidos</button>
-      <span class="filters__spacer"></span>
-      <button class="filter filter--ghost" type="button" id="copyRegistryBtn"><i class="fa-regular fa-copy"></i> Copiar JSON</button>
-    </section>
-
-    <section class="grid" id="supersGrid">
-      <div class="loading-card"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando súpers…</div>
-    </section>
-
-    <div class="empty" id="emptyState" hidden>
-      <div class="empty__ico"><i class="fa-solid fa-building-circle-plus"></i></div>
-      <h3>Todavía no hay súpers</h3>
-      <p>Creá el primero y conectale su base Supabase.</p>
-      <button class="btn btn--primary" type="button" onclick="Central.openNew()">
-        <i class="fa-solid fa-plus"></i> Nuevo súper
-      </button>
-    </div>
   </main>
 
-  <footer class="foot">
-    <span>Mendoza Pay · Central Zuma</span>
-    <span class="foot__dot"></span>
-    <span id="lastSync">—</span>
+  <footer class="ctrl-foot">
+    <span><i class="fa-solid fa-lock"></i> Sólo lectura</span>
+    <span id="ctrlVersion">Control · Mendoza Pay</span>
   </footer>
-  </div>
 </div>
 
-<!-- MODAL CLIENTES -->
-<div class="modal" id="modalClients" aria-hidden="true">
-  <div class="modal__card">
-    <div class="modal__head">
-      <div>
-        <h3>Clientes registrados</h3>
-        <p>Cuentas de la app del cliente en Zuma.</p>
-      </div>
-      <button class="modal__close" type="button" data-close="modalClients" aria-label="Cerrar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div class="clients-search">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="search" id="clientsSearch" placeholder="Buscar por nombre, apellido, DNI o celular…" autocomplete="off">
-      <span id="clientsCount">0</span>
-    </div>
-    <div id="clientsList" class="clients-list">
-      <div class="empty" style="padding:18px;text-align:center;"><p>Cargando clientes…</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL LIMPIAR BASE -->
-<div class="modal" id="modalReset" aria-hidden="true">
-  <div class="modal__card">
-    <div class="modal__head">
-      <div>
-        <h3 id="resetTitle">Limpiar base del súper</h3>
-        <p>Dejá la base como nueva para empezar de cero.</p>
-      </div>
-      <button class="modal__close" type="button" data-close="modalReset" aria-label="Cerrar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div class="reset-warning">
-      <i class="fa-solid fa-triangle-exclamation"></i>
-      <div>
-        <b>Esto borra todo y no se puede deshacer.</b>
-        <span>Se eliminan productos, ventas, clientes, historial, configuración y cuentas de caja. Se conserva únicamente el acceso del Dashboard para que no te quedes afuera.</span>
-      </div>
-    </div>
-    <label class="field" style="margin-top:14px;">
-      <span>Escribí <b id="resetExpected" style="color:#DC2626;">S001</b> para confirmar</span>
-      <input type="text" id="resetConfirm" placeholder="S001" autocomplete="off">
-    </label>
-    <div class="form-error" id="resetError"></div>
-    <div class="modal__actions">
-      <button class="btn btn--ghost" type="button" data-close="modalReset">Cancelar</button>
-      <button class="btn btn--danger" type="button" id="resetBtn"><i class="fa-solid fa-trash-can"></i> Borrar todo</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL CAJERAS -->
-<div class="modal" id="modalStaff" aria-hidden="true">
-  <div class="modal__card">
-    <div class="modal__head">
-      <div>
-        <h3 id="staffModalTitle">Cajeras</h3>
-        <p>Se eligen desde Caja y Punto, sin escribir contraseña.</p>
-      </div>
-      <button class="modal__close" type="button" data-close="modalStaff" aria-label="Cerrar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div id="staffList" class="staff-list"></div>
-    <button class="btn btn--primary btn--block" type="button" id="addStaffBtn" style="margin-top:12px;">
-      <i class="fa-solid fa-plus"></i> Nueva cajera / cuenta
-    </button>
-    <form id="staffForm" autocomplete="off" hidden style="margin-top:14px;border-top:1px solid #E5E7EB;padding-top:14px;">
-      <input type="hidden" id="sfId">
-      <div class="form-grid">
-        <label class="field">
-          <span>Nombre *</span>
-          <input type="text" id="sfNombre" required placeholder="Valentina Castillo">
-        </label>
-        <label class="field">
-          <span>Usuario *</span>
-          <input type="text" id="sfUsuario" required placeholder="valentina">
-        </label>
-        <label class="field">
-          <span>Contraseña (la cajera no la escribe)</span>
-          <input type="password" id="sfPassword" placeholder="Mínimo 6 caracteres">
-        </label>
-        <label class="field">
-          <span>Rol</span>
-          <select id="sfRole">
-            <option value="cajera">Cajera</option>
-            <option value="pos">Punto / POS</option>
-            <option value="admin">Administrador</option>
-          </select>
-        </label>
-        <label class="field field--full">
-          <span>Estado</span>
-          <select id="sfActivo">
-            <option value="true">Activa</option>
-            <option value="false">Inactiva</option>
-          </select>
-        </label>
-      </div>
-      <div class="form-error" id="sfError"></div>
-      <div class="modal__actions">
-        <button class="btn btn--ghost" type="button" id="cancelStaffBtn">Cancelar</button>
-        <button class="btn btn--primary" type="submit"><i class="fa-solid fa-check"></i> Guardar cuenta</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ============================================================
-     MODAL SÚPER
-     ============================================================ -->
-<div class="modal" id="modalSuper" aria-hidden="true">
-  <div class="modal__card">
-    <div class="modal__head">
-      <div>
-        <h3 id="superModalTitle">Nuevo súper</h3>
-        <p id="superModalSub">Cargá los datos y la base Supabase del súper.</p>
-      </div>
-      <button class="modal__close" type="button" data-close="modalSuper" aria-label="Cerrar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <form id="superForm" autocomplete="off">
-      <div class="form-grid">
-        <label class="field">
-          <span>Nombre del súper *</span>
-          <input type="text" id="fNombre" placeholder="Super Mendoza" required>
-        </label>
-        <label class="field">
-          <span>ID del súper</span>
-          <input type="text" id="fId" placeholder="S001" readonly>
-        </label>
-        <label class="field">
-          <span>Ciudad</span>
-          <input type="text" id="fCiudad" placeholder="Buenos Aires">
-        </label>
-        <label class="field">
-          <span>Teléfono</span>
-          <input type="text" id="fTelefono" placeholder="11 5555 5555">
-        </label>
-        <label class="field field--full">
-          <span>Dirección</span>
-          <input type="text" id="fDireccion" placeholder="Av. Siempre Viva 123">
-        </label>
-        <label class="field field--full">
-          <span>Supabase Project URL *</span>
-          <input type="url" id="fSupabaseUrl" placeholder="https://xxxx.supabase.co" required>
-        </label>
-        <label class="field field--full">
-          <span>Supabase publishable / anon key *</span>
-          <input type="text" id="fSupabaseKey" placeholder="sb_publishable_… o eyJ…" required>
-        </label>
-        <label class="field">
-          <span>Usuario del Dashboard *</span>
-          <input type="text" id="fDashUser" placeholder="luciano" required>
-        </label>
-        <label class="field">
-          <span>Contraseña del Dashboard *</span>
-          <input type="password" id="fDashPass" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-        </label>
-        <label class="field">
-          <span>Estado</span>
-          <select id="fEstado">
-            <option value="activo">Activo</option>
-            <option value="suspendido">Suspendido</option>
-          </select>
-        </label>
-        <div class="field field--full" style="padding-top:4px;border-top:1px solid rgba(148,163,184,.18);margin-top:4px;">
-          <span style="color:#93C5FD;font-weight:900;">Recordatorio de pago</span>
-          <small style="display:block;color:#94A3B8;font-weight:600;margin-top:3px;">No suspende ni corta el servicio. Es sólo para acordarte cuándo te tienen que pagar y cuánto.</small>
-        </div>
-        <label class="field">
-          <span>Vence / próximo pago</span>
-          <input type="date" id="fBillingDue">
-        </label>
-        <label class="field">
-          <span>Monto a pagar</span>
-          <input type="number" id="fBillingAmount" min="0" step="0.01" placeholder="50000">
-        </label>
-        <label class="field field--full">
-          <span>Nota del pago</span>
-          <input type="text" id="fBillingNote" placeholder="Ej: mes de diciembre, transferencia…">
-        </label>
-        <label class="field field--full">
-          <span>Notas internas</span>
-          <textarea id="fNotas" rows="2" placeholder="Plan, contacto, observaciones…"></textarea>
-        </label>
-      </div>
-
-      <div class="form-error" id="superFormError"></div>
-
-      <div class="modal__actions">
-        <button class="btn btn--ghost" type="button" data-close="modalSuper">Cancelar</button>
-        <button class="btn btn--secondary" type="button" id="testFormBtn"><i class="fa-solid fa-plug-circle-check"></i> Probar base</button>
-        <button class="btn btn--primary" type="submit" id="saveSuperBtn">
-          <i class="fa-solid fa-floppy-disk"></i> Guardar súper
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ============================================================
-     MODAL SETUP SQL
-     ============================================================ -->
-<div class="modal" id="modalSetup" aria-hidden="true">
-  <div class="modal__card modal__card--wide">
-    <div class="modal__head">
-      <div>
-        <h3>Instalar la base del súper</h3>
-        <p id="setupDesc">Pegá este SQL en <b>Supabase → SQL Editor</b> del proyecto del súper. Crea las tablas, las funciones y la cuenta del Dashboard.</p>
-      </div>
-      <button class="modal__close" type="button" data-close="modalSetup" aria-label="Cerrar">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <div class="setup-note">
-      <i class="fa-solid fa-triangle-exclamation"></i>
-      <span>La contraseña del Dashboard se muestra una sola vez acá. Guardala antes de cerrar.</span>
-    </div>
-    <textarea class="sqlbox" id="setupSql" readonly spellcheck="false"></textarea>
-    <div class="modal__actions">
-      <button class="btn btn--ghost" type="button" data-close="modalSetup">Cerrar</button>
-      <button class="btn btn--secondary" type="button" id="copySqlBtn"><i class="fa-regular fa-copy"></i> Copiar SQL</button>
-      <button class="btn btn--primary" type="button" id="testConnectionBtn"><i class="fa-solid fa-plug-circle-check"></i> Probar conexión</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast-wrap" id="toastWrap"></div>
-
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="global.js"></script>
-<script src="central.js?v=20"></script>
+<script src="tenant.js"></script>
+<script src="control.js"></script>
 </body>
 </html>
