@@ -61,7 +61,7 @@
       state.tenant = await ZumaTenant.connect(id);
       $('ctrlSuper').textContent = (state.tenant.nombre || state.tenant.id) +
         (state.tenant.ciudad ? ' · ' + state.tenant.ciudad : '');
-      $('ctrlVersion').textContent = 'Control · ' + (state.tenant.nombre || 'Mendoza Pay');
+      $('ctrlVersion').textContent = 'Control · ' + (state.tenant.nombre || 'Zuma Suite');
       setStatus('En línea');
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -126,7 +126,6 @@
           '<div><span>DNI</span><b>' + escapeHtml(c.dni || '—') + '</b></div>' +
           '<div><span>Pago</span><b>' + escapeHtml(sale.metodoPago || '—') + '</b></div>' +
           '<div><span>Confirmada</span><b>' + fmtFecha(sale.confirmadaEn || sale.fecha) + '</b></div>' +
-          '<div><span>Caja</span><b>' + escapeHtml(sale.caja || '—') + '</b></div>' +
           (sale.recibido !== null && sale.recibido !== undefined
             ? '<div><span>Efectivo recibido</span><b>' + money(sale.recibido) + '</b></div>' +
               '<div><span>Vuelto</span><b>' + money(sale.vuelto || 0) + '</b></div>'
@@ -175,28 +174,36 @@
   async function startScanner() {
     if (state.scanning) { stopScanner(); return; }
     if (typeof Html5Qrcode === 'undefined') {
-      setNotice('El escáner no cargó. Ingresá el ID a mano.', true);
+      setNotice('No se pudo abrir la cámara. Ingresá el ID a mano.', true);
       $('manualRow').hidden = false;
       return;
     }
-    try {
-      state.scanner = state.scanner || new Html5Qrcode('reader');
-      state.scanning = true;
-      $('scanBtn').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Detener cámara';
-      $('cameraHint').innerHTML = '<i class="fa-solid fa-video"></i> Apuntá al QR del cliente';
-      await state.scanner.start(
-        { facingMode: 'environment' },
-        { fps: 12, qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.68); return { width: m, height: m }; } },
-        (text) => { if (text) { stopScanner(); lookup(text); } },
-        () => {}
-      );
-    } catch (e) {
-      state.scanning = false;
-      $('scanBtn').innerHTML = '<i class="fa-solid fa-qrcode"></i> Escanear QR';
-      $('cameraHint').innerHTML = '<i class="fa-solid fa-video"></i> No se pudo abrir la cámara';
-      setNotice('No pudimos abrir la cámara. Revisá el permiso o ingresá el ID a mano.', true);
-      $('manualRow').hidden = false;
+    const attempts = [{ facingMode: 'environment' }, { facingMode: 'user' }, true];
+    let lastErr = null;
+    for (const attempt of attempts) {
+      try {
+        state.scanner = new Html5Qrcode('reader');
+        state.scanning = true;
+        $('scanBtn').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Detener cámara';
+        $('cameraHint').innerHTML = '<i class="fa-solid fa-video"></i> Apuntá al QR del cliente';
+        await state.scanner.start(
+          attempt,
+          { fps: 12, qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.68); return { width: m, height: m }; } },
+          (text) => { if (text) { stopScanner(); lookup(text); } },
+          () => {}
+        );
+        return;
+      } catch (e) {
+        lastErr = e;
+        state.scanning = false;
+        try { await state.scanner.clear(); } catch (e2) {}
+        state.scanner = null;
+      }
     }
+    $('scanBtn').innerHTML = '<i class="fa-solid fa-qrcode"></i> Escanear QR';
+    $('cameraHint').innerHTML = '<i class="fa-solid fa-video"></i> No se pudo abrir la cámara';
+    setNotice('No pudimos abrir la cámara. Revisá el permiso o ingresá el ID a mano.', true);
+    $('manualRow').hidden = false;
   }
 
   function bind() {

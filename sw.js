@@ -1,7 +1,7 @@
 ﻿/* ================================================================
    Control · Service Worker
    ================================================================ */
-const VERSION = 'control-v6';
+const VERSION = 'control-v11';
 const SHELL = [
   './', './index.html', './control.css', './control.js',
   './global.js', './tenant.js', './manifest.json', './pwa.js',

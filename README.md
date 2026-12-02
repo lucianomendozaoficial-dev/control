@@ -1,4 +1,4 @@
-# Control · Mendoza Pay
+# Control · Zuma Suite
 
 App para el **control de salida**. El cliente muestra el QR de una venta ya confirmada por la
 cajera; el control lo escanea y ve el detalle completo.
